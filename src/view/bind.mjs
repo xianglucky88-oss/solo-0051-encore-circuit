@@ -3,8 +3,9 @@ import {replay} from '../run/replay.mjs';
 import {start} from '../run/start.mjs';
 export function bind(ui, controller) {
   ui.boost.addEventListener('change', controller.render);
-  ui.play.addEventListener('click', () => controller.commit(controller.selected(), ui.boost.checked));
-  ui.rest.addEventListener('click', () => controller.commit(null, false));
+  ui.play.addEventListener('click', () => controller.commit());
+  ui.swap.addEventListener('click', () => controller.swap());
+  ui.rest.addEventListener('click', () => controller.change(() => controller.rest()));
   ui.reset.addEventListener('submit', event => {
     event.preventDefault();
     controller.change(() => start(ui.seed.valueAsNumber));

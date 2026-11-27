@@ -15,7 +15,8 @@ export function drawScreen(ui, state, selection, proposal, choose) {
   drawHand(ui.hand, ended ? [] : state.hand, selection, choose);
   drawPreview(ui.preview, ended ? {error:'本场已落幕。可下载战报或开启新一场。'} : proposal);
   drawHistory(ui.history, state.history);
-  ui.play.disabled = ended || !proposal || Boolean(proposal.error);
+  ui.play.disabled = ended || !selection.length || !proposal || Boolean(proposal.error);
+  ui.swap.disabled = ended || selection.length !== 2;
   ui.rest.disabled = ended;
   ui.boost.disabled = ended || state.usedEncore;
 }

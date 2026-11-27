@@ -25,7 +25,11 @@
     },
     {
       "workflow_id": "replay",
-      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {start} from '\"'\"'./src/run/start.mjs'\"'\"'; import {step} from '\"'\"'./src/run/step.mjs'\"'\"'; import {preview} from '\"'\"'./src/run/preview.mjs'\"'\"'; import {record} from '\"'\"'./src/run/record.mjs'\"'\"'; import {replay} from '\"'\"'./src/run/replay.mjs'\"'\"'; import {score} from '\"'\"'./src/hall/score.mjs'\"'\"'; import {findAct} from '\"'\"'./src/act/find.mjs'\"'\"'; let a=start(181); for(let i=0;i<6;i++) a=step(a,{id:a.hand.find(id=>findAct(id).cost<=a.stamina)??null,boosted:false}); assert.deepEqual(replay(record(a)),a); assert.ok(score(a.crowd).points>0); assert.throws(()=>step(a,{id:null,boosted:false})); assert.throws(()=>replay({...record(a),version:2}));'"
+      "command": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {start} from '\"'\"'./src/run/start.mjs'\"'\"'; import {step} from '\"'\"'./src/run/step.mjs'\"'\"'; import {preview} from '\"'\"'./src/run/preview.mjs'\"'\"'; import {record} from '\"'\"'./src/run/record.mjs'\"'\"'; import {replay} from '\"'\"'./src/run/replay.mjs'\"'\"'; import {score} from '\"'\"'./src/hall/score.mjs'\"'\"'; import {findAct} from '\"'\"'./src/act/find.mjs'\"'\"'; let a=start(181); for(let i=0;i<6;i++) a=step(a,{id:a.hand.find(id=>findAct(id).cost<=a.stamina)??null,boosted:false}); assert.deepEqual(replay(record(a)),a); assert.ok(score(a.crowd).points>0); assert.throws(()=>step(a,{id:null,boosted:false})); assert.throws(()=>replay({...record(a),version:3}));'"
+    },
+    {
+      "workflow_id": "duet",
+      "command": "node scripts/duet-check.mjs"
     }
   ]
 }
