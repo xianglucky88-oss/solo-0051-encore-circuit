@@ -4,7 +4,7 @@ import {program} from '../hall/program.mjs';
 import {sections} from '../hall/sections.mjs';
 import {transition} from '../hall/transition.mjs';
 import {fatigue} from '../hall/fatigue.mjs';
-import {reaction} from '../hall/reaction.mjs';
+import {reaction, seatGroups} from '../hall/reaction.mjs';
 import {encoreBonus} from '../hall/encore.mjs';
 export function play(state, id, boosted = false) {
   const scene = program[state.scene];
@@ -16,8 +16,11 @@ export function play(state, id, boosted = false) {
   const encore = encoreBonus(state.scene, state.crowd, boosted);
   const bridge = transition(state.previous, act.style);
   const details = sections.map(zone => ({id:zone.id, ...reaction(zone, state.crowd[zone.id], act, scene, bridge, encore)}));
-  const crowd = Object.fromEntries(details.map(zone => [zone.id, {heat:zone.heat, total:state.crowd[zone.id].total + zone.points}]));
+  const crowd = Object.fromEntries(details.map(zone => [zone.id, {
+    heat:zone.heat, total:state.crowd[zone.id].total + zone.points, groups:seatGroups(zone.groups)
+  }]));
   return {...state, ...draw(state.hand.filter(card => card !== id), state.deck),
     scene:state.scene + 1, stamina, crowd, previous:act.style, usedEncore:state.usedEncore || boosted,
+    swapped:false,
     history:[...state.history, {id, boosted, stamina, bridge, details}]};
 }

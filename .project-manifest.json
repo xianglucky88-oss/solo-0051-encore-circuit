@@ -115,6 +115,23 @@
         "按动作和种子重现同一结果"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {start} from '\"'\"'./src/run/start.mjs'\"'\"'; import {step} from '\"'\"'./src/run/step.mjs'\"'\"'; import {preview} from '\"'\"'./src/run/preview.mjs'\"'\"'; import {record} from '\"'\"'./src/run/record.mjs'\"'\"'; import {replay} from '\"'\"'./src/run/replay.mjs'\"'\"'; import {score} from '\"'\"'./src/hall/score.mjs'\"'\"'; import {findAct} from '\"'\"'./src/act/find.mjs'\"'\"'; let a=start(181); for(let i=0;i<6;i++) a=step(a,{id:a.hand.find(id=>findAct(id).cost<=a.stamina)??null,boosted:false}); assert.deepEqual(replay(record(a)),a); assert.ok(score(a.crowd).points>0); assert.throws(()=>step(a,{id:null,boosted:false})); assert.throws(()=>replay({...record(a),version:2}));'"
+    },
+    {
+      "id": "swap",
+      "name": "看台换座",
+      "entry": "演出或休整前选择两组观众",
+      "success": "偏好热度随人走，累计分与聚光留席，每幕限一次",
+      "failure": "同席、落幕或重复换座拒绝",
+      "module_ids": [
+        "hall",
+        "run",
+        "view"
+      ],
+      "steps": [
+        "演出或休整前选择两组观众",
+        "偏好热度随人走，累计分与聚光留席，每幕限一次"
+      ],
+      "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {start} from '\"'\"'./src/run/start.mjs'\"'\"'; import {step} from '\"'\"'./src/run/step.mjs'\"'\"'; import {preview} from '\"'\"'./src/run/preview.mjs'\"'\"'; import {record} from '\"'\"'./src/run/record.mjs'\"'\"'; import {replay} from '\"'\"'./src/run/replay.mjs'\"'\"'; import {score} from '\"'\"'./src/hall/score.mjs'\"'\"'; import {averageHeat} from '\"'\"'./src/hall/seating.mjs'\"'\"'; const a=start(1); const b=step(a,{swap:[\"floor-1\",\"ring-1\"]}); assert.equal(b.scene,0); assert.equal(b.history.length,1); assert.equal(score(b.crowd).points,score(a.crowd).points); assert.equal(b.crowd.floor.total,0); assert.ok(b.crowd.ring.groups.some(g=>g.id===\"floor-1\")); assert.throws(()=>step(b,{swap:[\"floor-2\",\"ring-2\"]}),/已经换过/); const c=step(b,{id:null,boosted:false}); for(const z of Object.values(c.crowd)) for(const g of z.groups) assert.equal(g.heat,0); let d=start(1); for(let i=0;i<1;i++) d=step(d,{id:d.hand[0],boosted:false}); const e=step(d,{swap:[\"floor-1\",\"ring-1\"]}); assert.equal(e.crowd.floor.heat,e.crowd.ring.heat); const plain=preview(d,{id:\"brass\",boosted:false}).last.details; const mixed=preview(e,{id:\"brass\",boosted:false}).last.details; assert.ok(mixed[0].points<plain[0].points && mixed[1].points>plain[1].points); assert.deepEqual(replay(record(e)),e); assert.throws(()=>replay({...record(e),version:2}));'"
     }
   ],
   "complexity": {

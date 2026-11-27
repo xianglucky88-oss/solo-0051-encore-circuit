@@ -4,7 +4,8 @@ import {start} from '../run/start.mjs';
 export function bind(ui, controller) {
   ui.boost.addEventListener('change', controller.render);
   ui.play.addEventListener('click', () => controller.commit(controller.selected(), ui.boost.checked));
-  ui.rest.addEventListener('click', () => controller.commit(null, false));
+  ui.rest.addEventListener('click', controller.rest);
+  ui.swap.addEventListener('click', controller.swap);
   ui.reset.addEventListener('submit', event => {
     event.preventDefault();
     controller.change(() => start(ui.seed.valueAsNumber));
