@@ -7,5 +7,5 @@ export function interval(state) {
   const details = Object.entries(state.crowd).map(([id, zone]) => ({id, points:0, heat:Math.max(0, zone.heat - 3)}));
   const crowd = Object.fromEntries(details.map(zone => [zone.id, {...state.crowd[zone.id], heat:zone.heat}]));
   return {...state, scene:state.scene + 1, stamina, crowd, previous:null,
-    history:[...state.history, {id:null, boosted:false, stamina, bridge:0, details}]};
+    history:[...state.history, {id:null, boosted:false, stamina, bridge:0, details, guarantee:null}]};
 }

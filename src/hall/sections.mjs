@@ -3,5 +3,5 @@ export const sections = [
   {id:'loft', name:'高台', favorite:'craft'}
 ];
 export function initialCrowd() {
-  return Object.fromEntries(sections.map(({id}) => [id, {heat:0, total:0}]));
+  return Object.fromEntries(sections.map(({id}) => [id, {heat:0, total:0, stake:0}]));
 }
