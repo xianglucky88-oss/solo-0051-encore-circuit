@@ -1,5 +1,7 @@
 import {program} from '../hall/program.mjs';
 import {score} from '../hall/score.mjs';
+import {findAct} from '../act/find.mjs';
+import {canLong} from '../act/long.mjs';
 import {drawProgram} from './program.mjs';
 import {drawCrowd} from './crowd.mjs';
 import {drawHand} from './cards.mjs';
@@ -8,14 +10,22 @@ import {drawHistory} from './history.mjs';
 export function drawScreen(ui, state, selection, proposal, choose) {
   const ended = state.scene === program.length;
   const tally = score(state.crowd);
+  const pending = Boolean(state.pending);
+  const truncated = Boolean(state.truncated);
   ui.round.textContent = ended ? tally.rank : `第 ${state.scene + 1} 幕 · ${program[state.scene].name}`;
   ui.score.textContent = `${tally.points} 分 · 体力 ${state.stamina}`;
   drawProgram(ui.program, state.scene);
   drawCrowd(ui.crowd, state.crowd);
-  drawHand(ui.hand, ended ? [] : state.hand, selection, choose);
-  drawPreview(ui.preview, ended ? {error:'本场已落幕。可下载战报或开启新一场。'} : proposal);
+  drawHand(ui.hand, ended ? [] : state.hand, selection, choose, state);
+  drawPreview(ui.preview, ended ? {error:'本场已落幕。可下载战报或开启新一场。'} : proposal, state);
   drawHistory(ui.history, state.history);
+  const longable = selection !== undefined && !ended && !pending && !truncated && canLong(findAct(selection));
+  if (!longable) ui.long.checked = false;
+  ui.long.disabled = !longable;
+  ui.boost.disabled = ended || state.usedEncore || pending || ui.long.checked;
+  ui.play.textContent = pending ? '完演尾段' : truncated ? '改唱' : '演出';
   ui.play.disabled = ended || !proposal || Boolean(proposal.error);
-  ui.rest.disabled = ended;
-  ui.boost.disabled = ended || state.usedEncore;
+  ui.rest.textContent = truncated ? '空过一幕' : '休整一幕';
+  ui.rest.disabled = ended || pending;
+  ui.cut.disabled = ended || !pending;
 }
