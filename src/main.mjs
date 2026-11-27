@@ -4,9 +4,12 @@ import {preview} from './run/preview.mjs';
 import {save, load} from './support/storage.mjs';
 import {bind} from './view/bind.mjs';
 import {drawScreen} from './view/screen.mjs';
-const ui = Object.fromEntries('boost play rest reset seed export input status round score program crowd hand preview history'.split(' ').map(id => [id, document.getElementById(id)]));
+import {drawPartialResult} from './view/partial.mjs';
+import {reconstruct} from './run/reconstruct.mjs';
+const ui = Object.fromEntries('boost play rest reset seed export input status round score program crowd hand preview history partialInput partialCheck partialApply partialResult'.split(' ').map(id => [id, document.getElementById(id === 'partialInput' ? 'partial-input' : id === 'partialCheck' ? 'partial-check' : id === 'partialApply' ? 'partial-apply' : id === 'partialResult' ? 'partial-result' : id)]));
 let state = load() || start(181);
 let selected;
+let partialResult;
 ui.seed.value = state.seed;
 function render() {
   const proposal = selected ? preview(state, {id:selected, boosted:ui.boost.checked}) : null;
@@ -27,5 +30,35 @@ function change(next) {
   ui.status.textContent = save(state) ? '' : '浏览器无法保存战报，请下载副本。';
   render();
 }
-bind(ui, {render, change, selected:() => selected, state:() => state, commit:(id, boosted) => change(() => step(state, {id, boosted}))});
+function checkPartial() {
+  let parsed;
+  try {
+    parsed = JSON.parse(ui.partialInput.value);
+  } catch (error) {
+    ui.status.textContent = '部分战报不是有效的 JSON。';
+    return;
+  }
+  try {
+    partialResult = reconstruct(parsed);
+  } catch (error) {
+    partialResult = null;
+    ui.status.textContent = error.message;
+    drawPartialResult(ui.partialResult, null);
+    ui.partialApply.disabled = true;
+    return;
+  }
+  ui.status.textContent = '';
+  drawPartialResult(ui.partialResult, partialResult);
+  ui.partialApply.disabled = partialResult.status !== 'ready';
+}
+function applyPartial() {
+  if (!partialResult || partialResult.status !== 'ready') return;
+  change(() => partialResult.state);
+  partialResult = null;
+  ui.partialInput.value = '';
+  drawPartialResult(ui.partialResult, null);
+  ui.partialApply.disabled = true;
+}
+bind(ui, {render, change, selected:() => selected, state:() => state, commit:(id, boosted) => change(() => step(state, {id, boosted})), checkPartial, applyPartial});
+drawPartialResult(ui.partialResult, null);
 render();
