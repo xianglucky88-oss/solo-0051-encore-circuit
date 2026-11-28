@@ -14,6 +14,6 @@ async function visit(path) {
   assert.equal(checked.status,0,checked.stderr);
   for (const match of source.matchAll(/\bfrom\s*['"](\.[^'"]+)['"]/g)) await visit(resolve(dirname(path),match[1]));
 }
-await visit(resolve(root,'main.mjs'));
+for (const entry of ['main.mjs','stage.mjs']) await visit(resolve(root,entry));
 assert.deepEqual([...reachable].sort(),[...files].sort());
 console.log(`已检查 ${reachable.size} 个生产模块及其入口依赖。`);

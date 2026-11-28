@@ -3,6 +3,7 @@ import {program} from '../hall/program.mjs';
 export function interval(state) {
   const scene = program[state.scene];
   if (!scene) throw new Error('巡演已落幕。');
+  if (state.pending) throw new Error('本幕实唱待定稿，不能休整。');
   const stamina = Math.min(maxStamina, state.stamina + 2 + scene.recovery);
   const details = Object.entries(state.crowd).map(([id, zone]) => ({id, points:0, heat:Math.max(0, zone.heat - 3)}));
   const crowd = Object.fromEntries(details.map(zone => [zone.id, {...state.crowd[zone.id], heat:zone.heat}]));

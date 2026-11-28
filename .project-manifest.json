@@ -9,12 +9,12 @@
     {
       "id": "hall",
       "path": "src/hall",
-      "responsibility": "档期、看台反馈、体力和计分"
+      "responsibility": "档期、看台反馈、版本取舍、体力和计分"
     },
     {
       "id": "run",
       "path": "src/run",
-      "responsibility": "从指令归约演出、预览与复盘"
+      "responsibility": "从指令归约演出、补演、预览与复盘"
     },
     {
       "id": "support",
@@ -24,7 +24,7 @@
     {
       "id": "view",
       "path": "src/view",
-      "responsibility": "手牌、档期和战报交互"
+      "responsibility": "手牌、档期、双控台和战报交互"
     }
   ],
   "workflows": [
@@ -115,6 +115,61 @@
         "按动作和种子重现同一结果"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {start} from '\"'\"'./src/run/start.mjs'\"'\"'; import {step} from '\"'\"'./src/run/step.mjs'\"'\"'; import {preview} from '\"'\"'./src/run/preview.mjs'\"'\"'; import {record} from '\"'\"'./src/run/record.mjs'\"'\"'; import {replay} from '\"'\"'./src/run/replay.mjs'\"'\"'; import {score} from '\"'\"'./src/hall/score.mjs'\"'\"'; import {findAct} from '\"'\"'./src/act/find.mjs'\"'\"'; let a=start(181); for(let i=0;i<6;i++) a=step(a,{id:a.hand.find(id=>findAct(id).cost<=a.stamina)??null,boosted:false}); assert.deepEqual(replay(record(a)),a); assert.ok(score(a.crowd).points>0); assert.throws(()=>step(a,{id:null,boosted:false})); assert.throws(()=>replay({...record(a),version:2}));'"
+    },
+    {
+      "id": "retake",
+      "name": "整幕补演",
+      "entry": "开场前指定补演幕，实唱后待定稿",
+      "success": "当即付款耗牌补手，定稿才入账一版、领一次恢复并走幕",
+      "failure": "开场后指定、未指定补演幕的第二版、待定稿时休整均拒绝",
+      "module_ids": [
+        "act",
+        "hall",
+        "run",
+        "view"
+      ],
+      "steps": [
+        "开场前指定补演幕",
+        "实唱当即付款耗牌补手",
+        "定稿入账一版并走幕"
+      ],
+      "verification": "node --input-type=module -e 'import assert from \"node:assert/strict\"; import {start} from \"./src/run/start.mjs\"; import {step} from \"./src/run/step.mjs\"; import {preview} from \"./src/run/preview.mjs\"; import {record} from \"./src/run/record.mjs\"; import {replay} from \"./src/run/replay.mjs\"; import {score} from \"./src/hall/score.mjs\"; import {findAct} from \"./src/act/find.mjs\"; let a=step(start(1),{type:\"plan\",scene:0}); assert.equal(a.retake,0); assert.throws(()=>step(a,{type:\"plan\",scene:1}),/开场前/); const booked=score(a.crowd).points; a=step(a,{type:\"sing\",id:\"moon\",boosted:false}); assert.equal(a.stamina,4); assert.equal(score(a.crowd).points,booked); assert.equal(a.scene,0); assert.equal(a.hand.length,4); a=step(a,{type:\"sing\",id:\"brass\",boosted:false}); assert.equal(a.stamina,1); assert.equal(a.pending.versions.length,2); assert.throws(()=>step(a,{type:\"settle\"}),/各有得失/); const heat=a.crowd.floor.heat; a=step(a,{type:\"settle\",take:2}); assert.equal(a.scene,1); assert.equal(a.pending,null); assert.equal(a.stamina,2); assert.equal(a.crowd.floor.heat,heat); assert.equal(a.previous,\"beat\"); for(const z of [\"floor\",\"ring\",\"loft\"]) assert.equal(a.crowd[z].total,a.history[0].details.find(d=>d.id===z).points); assert.equal(a.history[0].reason,\"两版各有得失，采用第2版（合计 23 分、保底 6 分），放弃第1版（合计 20 分、保底 5 分）。\"); assert.equal(record(a).version,2); assert.deepEqual(replay(record(a)),a);'"
+    },
+    {
+      "id": "adopt",
+      "name": "版本取舍",
+      "entry": "一幕两版实唱后定稿",
+      "success": "逐席占优自动采用，各有得失时指定采用版并留下可核对理由",
+      "failure": "违背占优规则或各有得失时未指定均拒绝",
+      "module_ids": [
+        "hall",
+        "run",
+        "view"
+      ],
+      "steps": [
+        "两版实唱",
+        "逐席比较",
+        "定稿采用一版并记录理由"
+      ],
+      "verification": "node --input-type=module -e 'import assert from \"node:assert/strict\"; import {start} from \"./src/run/start.mjs\"; import {step} from \"./src/run/step.mjs\"; import {preview} from \"./src/run/preview.mjs\"; import {record} from \"./src/run/record.mjs\"; import {replay} from \"./src/run/replay.mjs\"; import {score} from \"./src/hall/score.mjs\"; import {findAct} from \"./src/act/find.mjs\"; let a=step(start(1),{type:\"plan\",scene:0}); a=step(a,{type:\"sing\",id:\"echo\",boosted:false}); a=step(a,{type:\"sing\",id:\"brass\",boosted:false}); assert.throws(()=>step(a,{type:\"settle\",take:1}),/应采用第2版/); a=step(a,{type:\"settle\"}); assert.equal(a.history[0].take,2); assert.equal(a.history[0].reason,\"第二版逐席不劣且至少一席更高，采用第二版。\"); assert.equal(a.history[0].versions.length,2); assert.deepEqual(replay(record(a)),a);'"
+    },
+    {
+      "id": "guard",
+      "name": "试排与冲突守护",
+      "entry": "预览指令或控台决定冲突",
+      "success": "试排与不成立的决定不耗体力与定稿机会，旧场况决定被挡下",
+      "failure": "无效指令拒绝且场况不变",
+      "module_ids": [
+        "run",
+        "support",
+        "view"
+      ],
+      "steps": [
+        "试排预览",
+        "无效决定拒绝",
+        "冲突决定挡下并同步"
+      ],
+      "verification": "node --input-type=module -e 'import assert from \"node:assert/strict\"; import {start} from \"./src/run/start.mjs\"; import {step} from \"./src/run/step.mjs\"; import {preview} from \"./src/run/preview.mjs\"; import {record} from \"./src/run/record.mjs\"; import {replay} from \"./src/run/replay.mjs\"; import {score} from \"./src/hall/score.mjs\"; import {findAct} from \"./src/act/find.mjs\"; let a=step(start(9),{type:\"plan\",scene:0}); const snap=JSON.stringify(a); const p=preview(a,{type:\"sing\",id:a.hand[0],boosted:false}); assert.ok(p.last&&!p.error); assert.throws(()=>step(a,{type:\"settle\"}),/还没有实唱/); assert.throws(()=>step(a,{type:\"sing\",id:\"nope\",boosted:false}),/不在手牌/); assert.throws(()=>step(a,{type:\"sing\",id:a.hand[0],boosted:true}),/第四幕/); assert.equal(JSON.stringify(a),snap); assert.equal(a.commands.length,1); a=step(a,{type:\"sing\",id:a.hand[0],boosted:false}); assert.throws(()=>step(a,{type:\"rest\"}),/待定稿/); let u=start(8); u=step(u,{type:\"sing\",id:u.hand[0],boosted:false}); assert.throws(()=>step(u,{type:\"sing\",id:u.hand[0],boosted:false}),/未指定补演/);'"
     }
   ],
   "complexity": {
