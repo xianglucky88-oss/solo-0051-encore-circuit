@@ -25,6 +25,11 @@
       "id": "view",
       "path": "src/view",
       "responsibility": "手牌、档期和战报交互"
+    },
+    {
+      "id": "cast",
+      "path": "src/cast",
+      "responsibility": "投屏舞台、公开场况与接播时间线"
     }
   ],
   "workflows": [
@@ -115,6 +120,23 @@
         "按动作和种子重现同一结果"
       ],
       "verification": "node --input-type=module -e 'import assert from '\"'\"'node:assert/strict'\"'\"'; import {start} from '\"'\"'./src/run/start.mjs'\"'\"'; import {step} from '\"'\"'./src/run/step.mjs'\"'\"'; import {preview} from '\"'\"'./src/run/preview.mjs'\"'\"'; import {record} from '\"'\"'./src/run/record.mjs'\"'\"'; import {replay} from '\"'\"'./src/run/replay.mjs'\"'\"'; import {score} from '\"'\"'./src/hall/score.mjs'\"'\"'; import {findAct} from '\"'\"'./src/act/find.mjs'\"'\"'; let a=start(181); for(let i=0;i<6;i++) a=step(a,{id:a.hand.find(id=>findAct(id).cost<=a.stamina)??null,boosted:false}); assert.deepEqual(replay(record(a)),a); assert.ok(score(a.crowd).points>0); assert.throws(()=>step(a,{id:null,boosted:false})); assert.throws(()=>replay({...record(a),version:2}));'"
+    },
+    {
+      "id": "cast",
+      "name": "投屏接播",
+      "entry": "打开、刷新或回到投屏",
+      "success": "按现场时间接上且只含公开场况",
+      "failure": "未播完的幕不提前公布",
+      "module_ids": [
+        "cast",
+        "hall",
+        "run"
+      ],
+      "steps": [
+        "打开、刷新或回到投屏",
+        "按现场时间接上且只含公开场况"
+      ],
+      "verification": "node --input-type=module -e 'import assert from \"node:assert/strict\"; import {start} from \"./src/run/start.mjs\"; import {step} from \"./src/run/step.mjs\"; import {findAct} from \"./src/act/find.mjs\"; import {createTimeline,appendSegment,sampleTimeline} from \"./src/cast/timeline.mjs\"; import {publicShow} from \"./src/cast/public.mjs\"; const a=start(181), t=createTimeline(a,0,\"e\"), c={id:a.hand.find(id=>findAct(id).cost<=a.stamina),boosted:false}, b=step(a,c), tl=appendSegment(t,a,b,c,0); assert.equal(sampleTimeline(tl,400).active.progress,0.5); assert.equal(sampleTimeline(tl,400).history.length,0); assert.equal(sampleTimeline(tl,800).history.length,1); assert.equal(JSON.stringify(publicShow(b)).includes(\"hand\"),false);'"
     }
   ],
   "complexity": {

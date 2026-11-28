@@ -3,6 +3,7 @@ import {readdir, readFile} from 'node:fs/promises';
 import {resolve, dirname, relative} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const root = resolve('src');
+const entries = [resolve(root,'main.mjs'), resolve(root,'cast/entry.mjs')];
 const files = (await readdir(root,{recursive:true})).filter(path => path.endsWith('.mjs')).map(path => resolve(root,path));
 const reachable = new Set();
 async function visit(path) {
@@ -14,6 +15,6 @@ async function visit(path) {
   assert.equal(checked.status,0,checked.stderr);
   for (const match of source.matchAll(/\bfrom\s*['"](\.[^'"]+)['"]/g)) await visit(resolve(dirname(path),match[1]));
 }
-await visit(resolve(root,'main.mjs'));
+for (const entry of entries) await visit(entry);
 assert.deepEqual([...reachable].sort(),[...files].sort());
-console.log(`已检查 ${reachable.size} 个生产模块及其入口依赖。`);
+console.log(`已检查 ${reachable.size} 个生产模块及两个页面入口的依赖。`);
