@@ -7,7 +7,7 @@ export function bind(ui, controller) {
   ui.rest.addEventListener('click', () => controller.commit(null, false));
   ui.reset.addEventListener('submit', event => {
     event.preventDefault();
-    controller.change(() => start(ui.seed.valueAsNumber));
+    controller.startNew(ui.seed.valueAsNumber);
   });
   ui.export.addEventListener('click', () => download(controller.state()));
   ui.input.addEventListener('change', async () => {
@@ -16,9 +16,9 @@ export function bind(ui, controller) {
     if (!file) return;
     const previous = controller.state();
     try {
-      if (file.size > 16384) throw new Error('战报文件超过 16 KB。');
+      if (file.size > 65536) throw new Error('战报文件超过 64 KB。');
       const content = await file.text();
-      if (controller.state() === previous) controller.change(() => replay(JSON.parse(content)));
-    } catch (error) { ui.status.textContent = error.message; }
+      if (controller.state() === previous) controller.importReport(JSON.parse(content));
+    } catch (error) { ui.status.textContent = error instanceof SyntaxError ? '战报不是有效的 JSON。' : error.message; }
   });
 }
