@@ -4,7 +4,7 @@ import {preview} from './run/preview.mjs';
 import {save, load} from './support/storage.mjs';
 import {bind} from './view/bind.mjs';
 import {drawScreen} from './view/screen.mjs';
-const ui = Object.fromEntries('boost play rest reset seed export input status round score program crowd hand preview history'.split(' ').map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries('boost play rest reset seed export input status round score program crowd hand requests preview history'.split(' ').map(id => [id, document.getElementById(id)]));
 let state = load() || start(181);
 let selected;
 ui.seed.value = state.seed;
@@ -14,7 +14,7 @@ function render() {
     selected = id;
     render();
     ui.hand.querySelector('[aria-pressed="true"]')?.focus();
-  });
+  }, (zone, id) => change(() => step(state, {id, boosted:true, zone})));
 }
 function change(next) {
   let result;

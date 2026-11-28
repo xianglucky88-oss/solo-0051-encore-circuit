@@ -5,7 +5,8 @@ import {drawCrowd} from './crowd.mjs';
 import {drawHand} from './cards.mjs';
 import {drawPreview} from './preview.mjs';
 import {drawHistory} from './history.mjs';
-export function drawScreen(ui, state, selection, proposal, choose) {
+import {drawRequests} from './requests.mjs';
+export function drawScreen(ui, state, selection, proposal, choose, acceptRequest) {
   const ended = state.scene === program.length;
   const tally = score(state.crowd);
   ui.round.textContent = ended ? tally.rank : `第 ${state.scene + 1} 幕 · ${program[state.scene].name}`;
@@ -13,6 +14,7 @@ export function drawScreen(ui, state, selection, proposal, choose) {
   drawProgram(ui.program, state.scene);
   drawCrowd(ui.crowd, state.crowd);
   drawHand(ui.hand, ended ? [] : state.hand, selection, choose);
+  drawRequests(ui.requests, state, acceptRequest);
   drawPreview(ui.preview, ended ? {error:'本场已落幕。可下载战报或开启新一场。'} : proposal);
   drawHistory(ui.history, state.history);
   ui.play.disabled = ended || !proposal || Boolean(proposal.error);
