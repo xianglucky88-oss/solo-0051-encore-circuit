@@ -3,7 +3,8 @@ import {score} from '../hall/score.mjs';
 export function preview(state, command) {
   try {
     const next = step(state, command);
-    return {last:next.history.at(-1), result:score(next.crowd)};
+    const last = next.history.at(-1);
+    return last ? {last, result:score(next.crowd)} : {reserved:true};
   } catch (error) {
     return {error:error.message};
   }
