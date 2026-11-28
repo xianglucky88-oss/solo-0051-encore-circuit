@@ -5,11 +5,14 @@ import {drawCrowd} from './crowd.mjs';
 import {drawHand} from './cards.mjs';
 import {drawPreview} from './preview.mjs';
 import {drawHistory} from './history.mjs';
+import {drawTour} from './tour.mjs';
 export function drawScreen(ui, state, selection, proposal, choose) {
-  const ended = state.scene === program.length;
+  const ended = state.scene === program.length && (!state.mode || state.tour.station === 1);
   const tally = score(state.crowd);
-  ui.round.textContent = ended ? tally.rank : `第 ${state.scene + 1} 幕 · ${program[state.scene].name}`;
+  const label = state.mode === 'tour' ? `${state.tour.station === 0 ? '首站' : '次站'} · ` : '';
+  ui.round.textContent = ended ? `${label}${tally.rank}` : `${label}第 ${state.scene + 1} 幕 · ${program[state.scene].name}`;
   ui.score.textContent = `${tally.points} 分 · 体力 ${state.stamina}`;
+  drawTour(ui.tour, state);
   drawProgram(ui.program, state.scene);
   drawCrowd(ui.crowd, state.crowd);
   drawHand(ui.hand, ended ? [] : state.hand, selection, choose);

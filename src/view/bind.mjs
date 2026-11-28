@@ -1,14 +1,14 @@
 import {download} from '../support/download.mjs';
 import {replay} from '../run/replay.mjs';
-import {start} from '../run/start.mjs';
 export function bind(ui, controller) {
   ui.boost.addEventListener('change', controller.render);
   ui.play.addEventListener('click', () => controller.commit(controller.selected(), ui.boost.checked));
   ui.rest.addEventListener('click', () => controller.commit(null, false));
   ui.reset.addEventListener('submit', event => {
     event.preventDefault();
-    controller.change(() => start(ui.seed.valueAsNumber));
+    controller.startTour();
   });
+  ui.single.addEventListener('click', controller.startSingle);
   ui.export.addEventListener('click', () => download(controller.state()));
   ui.input.addEventListener('change', async () => {
     const file = ui.input.files[0];
